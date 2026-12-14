@@ -402,19 +402,22 @@ async function mergeSingleStockRows(symbol, rows) {
 }
 
 async function mergeAggregatedSnapshot(rows) {
-  const egp = rows.filter(r => r.currency === 'EGP' && r.type === 'Common Stock');
+  const egp = rows.filter(r => r.currency === 'EGP' && (!r.type || r.type.trim() !== 'Fund'));
   const traded = egp.filter(r => parseFloat(r.volume) > 0);
-  if (!traded.length) return { updated: 0, noTrade: 0, gaps: 0 };
+  if (!traded.length) return { updated: 0, noTrade: 0, gaps: 0, gapList: [] };
   const sessionDate = traded.map(r => r.date).sort().pop();
-  let updated = 0, noTrade = 0, gaps = 0;
+  let updated = 0, noTrade = 0, gaps = 0, gapList = [];
 
   for (const r of egp) {
-    const sym = (r.symbol || '').toUpperCase();
+    const sym = (r.code || r.symbol || '').toString().trim().toUpperCase().replace(/\.EGX$/i, '');
     if (!sym) continue;
     const vol = parseFloat(r.volume) || 0;
     const close = parseFloat(r.close);
     const prevClose = parseFloat(r.previousClose);
-    if (r.date !== sessionDate || vol <= 0 || isNaN(close)) { noTrade++; continue; }
+    if (r.date !== sessionDate || vol <= 0 || isNaN(close)) {
+      noTrade++;
+      continue;
+    }
 
     const existing = stocksCache[sym] ? stocksCache[sym].candles : [];
     if (existing.some(x => x.d === sessionDate)) continue;
@@ -423,16 +426,21 @@ async function mergeAggregatedSnapshot(rows) {
       const last = existing[existing.length - 1];
       if (!isNaN(prevClose) && Math.abs(last.c - prevClose) > 0.02) {
         gaps++;
+        gapList.push(sym);
       }
     }
+
     const o = parseFloat(r.open) || close;
     const h = parseFloat(r.high) || close;
     const l = parseFloat(r.low) || close;
-    const updatedCandles = [...existing, { d: sessionDate, o, h, l, c: close, v: vol }];
+    const updatedCandles = [...existing, { d: sessionDate, o, h, l, c: close, v: vol }]
+      .sort((a, b) => a.d.localeCompare(b.d));
     await saveStock(computeMetrics(sym, updatedCandles));
     updated++;
   }
-  return { sessionDate, updated, noTrade, gaps };
+  return { sessionDate, updated, noTrade, gaps, gapList };
+}
+
 }
 
 // Direct Fetch from EGX0 via CORS Proxies
