@@ -539,85 +539,101 @@ async function mergeSingleStockRows(symbol, rows) {
   const merged = Array.from(map.values()).sort((a, b) => a.d.localeCompare(b.d));
   if (merged.length) await saveStock(computeMetrics(symbol, merged));
 }
-
-async function mergeAggregatedSnapshot(rows) {
-  const egp = rows.filter(r => (!r.currency || r.currency === 'EGP') && (!r.type || r.type.trim() !== 'Fund'));
-  const traded = egp.filter(r => parseFloat(r.volume) > 0);
-  if (!traded.length) return { sessionDate: '—', updated: 0, noTrade: 0, gaps: 0, gapList: [] };
-  const sessionDate = normalizeDate(traded.map(r => normalizeDate(r.date)).sort().pop());
-  let updated = 0, noTrade = 0, gaps = 0, gapList = [];
-
-  for (const r of egp) {
-    const sym = cleanSym(r.code || r.symbol);
-    if (!sym) continue;
-    const rowDate = normalizeDate(r.date);
-    const vol = parseFloat(r.volume) || 0;
-    const close = parseFloat(r.close);
-    const prevClose = parseFloat(r.previousClose);
-    if (rowDate !== sessionDate || vol <= 0 || isNaN(close)) { noTrade++; continue; }
-
-    const existing = stocksCache[sym] ? stocksCache[sym].candles : [];
-    if (existing.length > 0) {
-      const last = existing[existing.length - 1];
-      if (last.d !== sessionDate && !isNaN(prevClose) && Math.abs(last.c - prevClose) > 0.02) {
-        gaps++; gapList.push(sym);
-      }
-    }
-    const o = parseFloat(r.open) || close;
-    const h = parseFloat(r.high) || close;
-    const l = parseFloat(r.low) || close;
-    const updatedCandles = [...existing.filter(x => x.d !== sessionDate), { d: sessionDate, o, h, l, c: close, v: vol }]
-      .sort((a, b) => a.d.localeCompare(b.d));
-    await saveStock(computeMetrics(sym, updatedCandles));
-    updated++;
-  }
-  return { sessionDate, updated, noTrade, gaps, gapList };
+<script>
+const DB_NAME='EGXCompassDB_v5',STORE_NAME='stocks',DELISTED_STOCKS=['DGTZ','ELNA'],SPLIT_CONFLICT_STOCKS=['ADRI','CCAP','GTWL'];
+let db,stocksCache={},globalLastDate='';
+function initDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(STORE_NAME))e.target.result.createObjectStore(STORE_NAME,{keyPath:'symbol'})};r.onsuccess=e=>{db=e.target.result;res(db)};r.onerror=rej})}
+function saveStock(o){return new Promise((res,rej)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(o);tx.oncomplete=()=>{stocksCache[o.symbol]=o;res()};tx.onerror=rej})}
+function loadAllStocks(){return new Promise(res=>{const tx=db.transaction(STORE_NAME,'readonly'),r=tx.objectStore(STORE_NAME).getAll();r.onsuccess=()=>{stocksCache={};(r.result||[]).forEach(s=>stocksCache[s.symbol]=s);res(stocksCache)}})}
+function cleanSym(r){return String(r||'').trim().toUpperCase().replace(/\.EGX$/i,'').replace(/[^A-Z0-9]/g,'')}
+function normalizeDate(d){let s=String(d||'').trim().split('T')[0],p=s.split(/[-/]/);return(p.length===3&&p[2].length===4)?`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`:s}
+function checkInternalGaps(c){let g=[];for(let i=1;i<c.length;i++){if((new Date(c[i].d)-new Date(c[i-1].d))/864e5>12)g.push(`${c[i-1].d}←${c[i].d}`)}return g}
+function computeMetrics(symbol,candles){
+  const map=new Map();candles.forEach(c=>{const nd=normalizeDate(c.d);if(nd&&!isNaN(c.c)&&c.v>0)map.set(nd,{...c,d:nd})});
+  const sorted=Array.from(map.values()).sort((a,b)=>a.d.localeCompare(b.d)),n=sorted.length,last=sorted[n-1],prev=n>1?sorted[n-2]:last;
+  const chgPct=prev.c?((last.c-prev.c)/prev.c)*100:0,liqM=(last.c*last.v)/1e6;
+  const vs=sorted.slice(Math.max(0,n-16),n-1),avgV=vs.length?vs.reduce((s,x)=>s+x.v,0)/vs.length:last.v,volRatio=avgV?(last.v/avgV)*100:100;
+  const sma=l=>n>=l?sorted.slice(n-l).reduce((s,x)=>s+x.c,0)/l:null,sma20=sma(20),sma50=sma(50),sma200=sma(200);
+  let rsi=null;if(n>=15){let g=0,l=0;for(let i=n-14;i<n;i++){const df=sorted[i].c-sorted[i-1].c;if(df>=0)g+=df;else l-=df}rsi=100-(100/(1+(l===0?100:(g/14)/(l/14))))}
+  let min10=Infinity,max10=-Infinity;sorted.forEach(x=>{if(x.l<min10)min10=x.l;if(x.h>max10)max10=x.h});
+  const pos10y=max10>min10?((last.c-min10)/(max10-min10))*100:50;
+  return{symbol,candles:sorted,lastDate:last.d,close:last.c,open:last.o,high:last.h,low:last.l,volume:last.v,chgPct,liqM,volRatio,sma20,sma50,sma200,rsi,min10,max10,pos10y,count:n,internalGaps:checkInternalGaps(sorted)};
 }
-
-function showSyncReport(rep) {
-  const gapNames = rep.gapList && rep.gapList.length ? ` (${rep.gapList.slice(0, 15).join(', ')})` : '';
-  document.getElementById('syncReport').innerHTML = `
-    <div style="color:var(--green); font-weight:700; margin-bottom:6px;">✅ اكتمل دمج وتوحيد رموز جلسة ${rep.sessionDate} بنجاح</div>
-    <div>• الأسهم المحدثة والمدمجة: <strong>${rep.updated}</strong> سهماً (تم حذف .EGX واستبعاد الصناديق)</div>
-    <div>• أسهم مستبعدة لعدم التداول (حجم 0): <strong>${rep.noTrade}</strong></div>
-    <div>• تنبيه فجوة سعرية/زمنية: <strong class="${rep.gaps > 0 ? 'warn' : 'up'}">${rep.gaps}</strong>${gapNames}</div>`;
+function parseCSVRows(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
+  const splitL=l=>{const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"')q=!q;else if(ch===','&&!q){r.push(c);c=''}else c+=ch}r.push(c);return r};
+  const h=splitL(lines[0]).map(x=>x.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).map(l=>{const v=splitL(l),o={};h.forEach((k,i)=>o[k]=(v[i]||'').trim().replace(/^"|"$/g,''));return o});
 }
-
-async function syncFromEGX0() {
-  const banner = document.getElementById('statusBanner');
-  banner.className = 'alert-box alert-gold';
-  banner.textContent = '⏳ جارٍ الاتصال بمصدر البورصة (egx0.com)...';
-  const target = encodeURIComponent('https://egx0.com');
-  const proxies = [`https://api.allorigins.win/raw?url=${target}`, `https://corsproxy.io/?${target}`];
-  for (const url of proxies) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const text = await res.text();
-      if (text.includes('symbol') && text.includes('close')) {
-        const rows = parseCSVRows(text);
-        const rep = await mergeAggregatedSnapshot(rows);
-        banner.className = 'alert-box alert-green';
-        banner.textContent = `✅ تم تحديث جلسة ${rep.sessionDate} بنجاح (${rep.updated} سهماً).`;
-        showSyncReport(rep); refreshUI(); return;
-      }
-    } catch (e) {}
+async function handleFiles(fl){
+  const b=document.getElementById('statusBanner');b.className='alert-box alert-gold';b.textContent='⏳ جارٍ قراءة ودمج ملفات الأسهم...';
+  let loaded=0,rep=null;
+  for(const f of fl){
+    if(f.name.endsWith('.bak')||!f.name.toLowerCase().endsWith('.csv'))continue;
+    const rows=parseCSVRows(await f.text());if(!rows.length)continue;
+    if('symbol'in rows[0]&&('currency'in rows[0]||'code'in rows[0])){rep=await mergeAggregatedSnapshot(rows);loaded++}
+    else{const sym=cleanSym(f.name.split('.')[0]);if(sym){await mergeSingleStockRows(sym,rows);loaded++}}
   }
-  banner.className = 'alert-box alert-red';
-  banner.textContent = '⚠️ تعذر السحب التلقائي بسبب قيود المتصفح (CORS). استخدم زر «رفع ملفات CSV» أو «لصق CSV» لتحديث الجلسة فوراً.';
+  b.className='alert-box alert-green';b.textContent=`✅ تم بنجاح: معالجة ${loaded} ملف وحفظها مرتبة زمنياً.`;
+  if(rep)showSyncReport(rep);refreshUI();
 }
-
-function refreshUI() {
-  const all = Object.values(stocksCache);
-  document.getElementById('kpiTotal').textContent = all.length;
-  if (!all.length) return;
-
-  const banner = document.getElementById('statusBanner');
-  if (banner.textContent.includes('جارٍ تهيئة')) {
-    banner.className = 'alert-box alert-green';
-    banner.textContent = `✅ قاعدة البيانات جاهزة: ${all.length} سهماً محفوظاً ومرتباً في ذاكرة الهاتف (IndexedDB).`;
+async function mergeSingleStockRows(sym,rows){
+  const ex=stocksCache[sym]?stocksCache[sym].candles:[],map=new Map(ex.map(c=>[normalizeDate(c.d),{...c,d:normalizeDate(c.d)}]));
+  rows.forEach(r=>{const d=normalizeDate(r.date||r.Date),c=parseFloat(r.close_traded||r.close||r.Close),v=parseFloat(r.volume||r.Volume)||0;
+    if(d&&!isNaN(c)&&v>0)map.set(d,{d,o:parseFloat(r.open_traded||r.open||r.Open)||c,h:parseFloat(r.high_traded||r.high||r.High)||c,l:parseFloat(r.low_traded||r.low||r.Low)||c,c,v})});
+  const m=Array.from(map.values()).sort((a,b)=>a.d.localeCompare(b.d));if(m.length)await saveStock(computeMetrics(sym,m));
+}
+async function mergeAggregatedSnapshot(rows){
+  const egp=rows.filter(r=>(!r.currency||r.currency==='EGP')&&(!r.type||r.type.trim()!=='Fund')),tr=egp.filter(r=>parseFloat(r.volume)>0);
+  if(!tr.length)return{sessionDate:'—',updated:0,noTrade:0,gaps:0,gapList:[]};
+  const sd=normalizeDate(tr.map(r=>normalizeDate(r.date)).sort().pop());let up=0,nt=0,gp=0,gl=[];
+  for(const r of egp){
+    const sym=cleanSym(r.code||r.symbol);if(!sym)continue;
+    const rd=normalizeDate(r.date),v=parseFloat(r.volume)||0,c=parseFloat(r.close),pc=parseFloat(r.previousClose);
+    if(rd!==sd||v<=0||isNaN(c)){nt++;continue}
+    const ex=stocksCache[sym]?stocksCache[sym].candles:[];
+    if(ex.length>0){const last=ex[ex.length-1];if(last.d!==sd&&!isNaN(pc)&&Math.abs(last.c-pc)>0.02){gp++;gl.push(sym)}}
+    const uc=[...ex.filter(x=>x.d!==sd),{d:sd,o:parseFloat(r.open)||c,h:parseFloat(r.high)||c,l:parseFloat(r.low)||c,c,v}].sort((a,b)=>a.d.localeCompare(b.d));
+    await saveStock(computeMetrics(sym,uc));up++;
   }
-
-  const dates = all.map(s => s.lastDate).sort();
-  globalLastDate = dates[dates.length - 1];
-
+  return{sessionDate:sd,updated:up,noTrade:nt,gaps:gp,gapList:gl};
+}
+function showSyncReport(r){
+  const gn=r.gapList&&r.gapList.length?` (${r.gapList.slice(0,15).join(', ')})`:'';
+  document.getElementById('syncReport').innerHTML=`<div style="color:var(--green);font-weight:700;margin-bottom:6px">✅ اكتمل دمج جلسة ${r.sessionDate} بنجاح</div><div>• الأسهم المحدثة: <strong>${r.updated}</strong> (حذف .EGX واستبعاد الصناديق)</div><div>• أسهم لم تتداول: <strong>${r.noTrade}</strong></div><div>• فجوات سعرية/زمنية: <strong class="${r.gaps>0?'warn':'up'}">${r.gaps}</strong>${gn}</div>`;
+}
+async function syncFromEGX0(){
+  const b=document.getElementById('statusBanner');b.className='alert-box alert-gold';b.textContent='⏳ جارٍ الاتصال بمصدر البورصة (egx0.com)...';
+  const t=encodeURIComponent('https://egx0.com');
+  for(const u of[`https://allorigins.win{t}`,`https://corsproxy.io{t}`]){
+    try{const res=await fetch(u);if(!res.ok)continue;const txt=await res.text();
+      if(txt.includes('symbol')&&txt.includes('close')){const rep=await mergeAggregatedSnapshot(parseCSVRows(txt));b.className='alert-box alert-green';b.textContent=`✅ تم تحديث جلسة ${rep.sessionDate} (${rep.updated} سهماً).`;showSyncReport(rep);refreshUI();return}
+    }catch(e){}
+  }
+  b.className='alert-box alert-red';b.textContent='⚠️ تعذر السحب التلقائي (CORS). استخدم «رفع ملفات CSV» أو «لصق CSV» لتحديث الجلسة فوراً.';
+}
+function refreshUI(){
+  const all=Object.values(stocksCache);document.getElementById('kpiTotal').textContent=all.length;if(!all.length)return;
+  const b=document.getElementById('statusBanner');if(b.textContent.includes('جارٍ تهيئة')){b.className='alert-box alert-green';b.textContent=`✅ قاعدة البيانات جاهزة: ${all.length} سهماً محفوظاً ومرتباً.`}
+  const dates=all.map(s=>s.lastDate).sort();globalLastDate=dates[dates.length-1];
+  document.getElementById('lastDateBadge').textContent=`آخر جلسة: ${globalLastDate}`;
+  const act=all.filter(s=>s.lastDate===globalLastDate),liq=act.reduce((s,x)=>s+x.liqM,0),up=act.filter(s=>s.chgPct>0).length,dn=act.filter(s=>s.chgPct<0).length;
+  document.getElementById('kpiLiq').textContent=liq.toFixed(1);document.getElementById('kpiUp').textContent=up;document.getElementById('kpiDown').textContent=dn;
+  const re=document.getElementById('kpiRegime');
+  if(up>dn*1.3&&liq>2500){re.textContent='صاعد داعم 🟢';re.className='kpi-val up'}else if(dn>up*1.3){re.textContent='ضغط بيعي 🔴';re.className='kpi-val down'}else{re.textContent='تذبذب عرضي 🟡';re.className='kpi-val warn'}
+  const gs=all.filter(s=>s.internalGaps&&s.internalGaps.length>0);
+  if(gs.length>0&&document.getElementById('syncReport').textContent.includes('لم يتم تشغيل'))document.getElementById('syncReport').innerHTML=`<div class="warn">⚠️ فجوات زمنية في ${gs.length} سهماً (${gs.slice(0,10).map(x=>x.symbol).join(', ')})</div>`;
+  document.getElementById('aiStockSelect').innerHTML=all.sort((a,b)=>a.symbol.localeCompare(b.symbol)).map(s=>`<option value="${s.symbol}">${s.symbol} (${s.close})</option>`).join('');
+  renderRadar();
+}
+function evaluateStock(s){
+  const mLiq=parseFloat(document.getElementById('fLiq').value)||3,mVol=parseFloat(document.getElementById('fVol').value)||150,rMin=parseFloat(document.getElementById('fRsiMin').value)||45,rMax=parseFloat(document.getElementById('fRsiMax').value)||65,s50=document.getElementById('fAboveSma50').checked;
+  if(DELISTED_STOCKS.includes(s.symbol))return{pass:false,reason:'⛔ شطب إجباري',badge:'pill-red',status:'مستبعد'};
+  if(SPLIT_CONFLICT_STOCKS.includes(s.symbol))return{pass:false,reason:'⚠️ تعارض سعري',badge:'pill-red',status:'معزول'};
+  if(s.count<50||!s.sma50||s.rsi===null)return{pass:false,reason:`بيانات ناقصة (${s.count})`,badge:'pill-gray',status:'ناقص'};
+  const ms=[];if(s.liqM<mLiq)ms.push('السيولة');if(s.volRatio<mVol)ms.push('الحجم');if(s.chgPct<-1||s.chgPct>4.5)ms.push('التغير');if(s.rsi<rMin||s.rsi>rMax)ms.push('RSI');if(s50&&s.close<=s.sma50)ms.push('SMA50');
+  return ms.length===0?{pass:true,reason:s.pos10y<=35?'🚀 قاع 10 سنوات + سيولة':'✅ اختراق زخم متزن',badge:'pill-green',status:'جاهز'}:{pass:false,reason:'ينقصه: '+ms.join('، '),badge:'pill-gold',status:'مراقبة'};
+}
+function renderRadar(){
+  const all=Object.values(stocksCache),op=document.getElementById('fOnlyPass').checked,act=all.filter(s=>s.lastDate===globalLastDate),st=all.filter(s=>s.lastDate!==globalLastDate);
+  document.getElementById('staleCount').textContent=st.length;document.getElementById('staleList').textContent=st.map(s=>`${s.symbol} (${s.lastDate})`).join(' · ')||'لا يوجد';
