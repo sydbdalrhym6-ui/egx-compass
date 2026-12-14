@@ -371,6 +371,163 @@ async function mergeSingleStockRows(symbol, rows) {
   const existing = stocksCache[symbol] ? stocksCache[symbol].candles : [];
   const map = new Map(existing.map(c => [normalizeDate(c.d), { ...c, d: normalizeDate(c.d) }]));
   rows.forEach(r => {
+<script>
+const DB_NAME = 'EGXCompassDB_v5';
+const STORE_NAME = 'stocks';
+const DELISTED_STOCKS = ['DGTZ', 'ELNA'];
+const SPLIT_CONFLICT_STOCKS = ['ADRI', 'CCAP', 'GTWL'];
+let db, stocksCache = {}, globalLastDate = '';
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'symbol' });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+function saveStock(obj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(obj);
+    tx.oncomplete = () => { stocksCache[obj.symbol] = obj; resolve(); };
+    tx.onerror = e => reject(e);
+  });
+}
+
+function loadAllStocks() {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => {
+      stocksCache = {};
+      (req.result || []).forEach(s => { stocksCache[s.symbol] = s; });
+      resolve(stocksCache);
+    };
+  });
+}
+
+function cleanSym(raw) {
+  return String(raw || '').trim().toUpperCase().replace(/\.EGX$/i, '').replace(/[^A-Z0-9]/g, '');
+}
+
+function normalizeDate(d) {
+  let s = String(d || '').trim().split('T')[0];
+  let p = s.split(/[-/]/);
+  if (p.length === 3 && p[2].length === 4) {
+    return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+  }
+  return s;
+}
+
+function checkInternalGaps(candles) {
+  let gaps = [];
+  for (let i = 1; i < candles.length; i++) {
+    const diffDays = (new Date(candles[i].d) - new Date(candles[i - 1].d)) / (1000 * 60 * 60 * 24);
+    if (diffDays > 12) gaps.push(`${candles[i - 1].d} ← ${candles[i].d}`);
+  }
+  return gaps;
+}
+
+function computeMetrics(symbol, candles) {
+  const map = new Map();
+  candles.forEach(c => {
+    const nd = normalizeDate(c.d);
+    if (nd && !isNaN(c.c) && c.v > 0) map.set(nd, { ...c, d: nd });
+  });
+  const sorted = Array.from(map.values()).sort((a, b) => a.d.localeCompare(b.d));
+  const n = sorted.length;
+  const last = sorted[n - 1];
+  const prev = n > 1 ? sorted[n - 2] : last;
+  const chgPct = prev.c ? ((last.c - prev.c) / prev.c) * 100 : 0;
+  const liqM = (last.c * last.v) / 1e6;
+
+  const volSlice = sorted.slice(Math.max(0, n - 16), n - 1);
+  const avgVol15 = volSlice.length ? volSlice.reduce((s, x) => s + x.v, 0) / volSlice.length : last.v;
+  const volRatio = avgVol15 ? (last.v / avgVol15) * 100 : 100;
+
+  const sma = (len) => n >= len ? sorted.slice(n - len).reduce((s, x) => s + x.c, 0) / len : null;
+  const sma20 = sma(20), sma50 = sma(50), sma200 = sma(200);
+
+  let rsi = null;
+  if (n >= 15) {
+    let gains = 0, losses = 0;
+    for (let i = n - 14; i < n; i++) {
+      const diff = sorted[i].c - sorted[i - 1].c;
+      if (diff >= 0) gains += diff; else losses -= diff;
+    }
+    const rs = losses === 0 ? 100 : (gains / 14) / (losses / 14);
+    rsi = 100 - (100 / (1 + rs));
+  }
+
+  let min10 = Infinity, max10 = -Infinity;
+  sorted.forEach(x => { if (x.l < min10) min10 = x.l; if (x.h > max10) max10 = x.h; });
+  const pos10y = (max10 > min10) ? ((last.c - min10) / (max10 - min10)) * 100 : 50;
+
+  return {
+    symbol, candles: sorted, lastDate: last.d, close: last.c, open: last.o, high: last.h, low: last.l,
+    volume: last.v, chgPct, liqM, volRatio, sma20, sma50, sma200, rsi, min10, max10, pos10y,
+    count: n, internalGaps: checkInternalGaps(sorted)
+  };
+}
+
+function parseCSVRows(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const splitLine = (line) => {
+    const res = []; let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    res.push(cur);
+    return res;
+  };
+  const headers = splitLine(lines[0]).map(h => h.trim().replace(/^"|"$/g, ''));
+  return lines.slice(1).map(line => {
+    const vals = splitLine(line);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = (vals[idx] || '').trim().replace(/^"|"$/g, ''); });
+    return obj;
+  });
+}
+
+async function handleFiles(fileList) {
+  const banner = document.getElementById('statusBanner');
+  banner.className = 'alert-box alert-gold';
+  banner.textContent = '⏳ جارٍ قراءة ودمج ملفات الأسهم وترتيب الشموع في قاعدة البيانات...';
+  let loaded = 0, snapRep = null;
+
+  for (const file of fileList) {
+    if (file.name.endsWith('.bak') || !file.name.toLowerCase().endsWith('.csv')) continue;
+    const text = await file.text();
+    const rows = parseCSVRows(text);
+    if (!rows.length) continue;
+
+    if ('symbol' in rows[0] && ('currency' in rows[0] || 'code' in rows[0])) {
+      snapRep = await mergeAggregatedSnapshot(rows);
+      loaded++;
+    } else {
+      const sym = cleanSym(file.name.split('.')[0]);
+      if (sym) { await mergeSingleStockRows(sym, rows); loaded++; }
+    }
+  }
+  banner.className = 'alert-box alert-green';
+  banner.textContent = `✅ تم بنجاح: معالجة ${loaded} ملف وحفظها مرتبة زمنياً في ذاكرة الهاتف.`;
+  if (snapRep) showSyncReport(snapRep);
+  refreshUI();
+}
+
+async function mergeSingleStockRows(symbol, rows) {
+  const existing = stocksCache[symbol] ? stocksCache[symbol].candles : [];
+  const map = new Map(existing.map(c => [normalizeDate(c.d), { ...c, d: normalizeDate(c.d) }]));
+  rows.forEach(r => {
     const d = normalizeDate(r.date || r.Date);
     const c = parseFloat(r.close_traded || r.close || r.Close);
     const o = parseFloat(r.open_traded || r.open || r.Open) || c;
@@ -429,9 +586,9 @@ function showSyncReport(rep) {
 async function syncFromEGX0() {
   const banner = document.getElementById('statusBanner');
   banner.className = 'alert-box alert-gold';
-  banner.textContent = '⏳ جارٍ الاتصال بمصدر البورصة (egx0.com/data)...';
+  banner.textContent = '⏳ جارٍ الاتصال بمصدر البورصة (egx0.com)...';
   const target = encodeURIComponent('https://egx0.com');
-  const proxies = [`https://allorigins.win{target}`, `https://corsproxy.io{target}`];
+  const proxies = [`https://api.allorigins.win/raw?url=${target}`, `https://corsproxy.io/?${target}`];
   for (const url of proxies) {
     try {
       const res = await fetch(url);
@@ -463,4 +620,4 @@ function refreshUI() {
 
   const dates = all.map(s => s.lastDate).sort();
   globalLastDate = dates[dates.length - 1];
-  
+
