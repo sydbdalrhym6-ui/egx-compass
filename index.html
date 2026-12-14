@@ -717,12 +717,12 @@ async function processPastedCSV() {
 
 function openSettingsModal() {
   document.getElementById('geminiKeyInput').value = localStorage.getItem('bawsala_gemini_key') || '';
-  document.getElementById('geminiModelInput').value = localStorage.getItem('bawsala_gemini_model') || 'gemini-2.5-flash';
+  document.getElementById('geminiModelInput').value = localStorage.getItem('bawsala_gemini_model') || 'gemini-3.5-flash-lite';
   document.getElementById('settingsModal').classList.remove('hidden');
 }
 function saveSettings() {
   localStorage.setItem('bawsala_gemini_key', document.getElementById('geminiKeyInput').value.trim());
-  localStorage.setItem('bawsala_gemini_model', document.getElementById('geminiModelInput').value.trim() || 'gemini-2.5-flash');
+  localStorage.setItem('bawsala_gemini_model', document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite');
   document.getElementById('settingsModal').classList.add('hidden');
   alert('✅ تم حفظ مفتاح Gemini API في متصفحك بنجاح.');
 }
