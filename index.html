@@ -6,16 +6,8 @@
 <title>بوصلة EGX · رادار الفرص والتحليل الذكي</title>
 <style>
   :root {
-    --bg: #0B0E11;
-    --card: #151A21;
-    --card2: #1E2329;
-    --border: #2B3139;
-    --text: #EAECEF;
-    --muted: #848E9C;
-    --green: #0ECB81;
-    --red: #F6465D;
-    --gold: #F0B90B;
-    --blue: #3861FB;
+    --bg: #0B0E11; --card: #151A21; --card2: #1E2329; --border: #2B3139;
+    --text: #EAECEF; --muted: #848E9C; --green: #0ECB81; --red: #F6465D; --gold: #F0B90B; --blue: #3861FB;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
   body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
@@ -24,12 +16,7 @@
   .brand { font-size: 18px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 6px; }
   .badge { font-size: 11px; padding: 2px 8px; border-radius: 12px; background: var(--card2); color: var(--muted); border: 1px solid var(--border); }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  button, .file-btn {
-    background: var(--card2); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
-  }
-  button:active { transform: scale(0.98); }
+  button, .file-btn { background: var(--card2); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .btn-primary { background: var(--gold); color: #000; border-color: var(--gold); }
   .btn-green { background: rgba(14,203,129,0.15); color: var(--green); border-color: var(--green); }
   .btn-blue { background: rgba(56,97,251,0.18); color: #6B8AFF; border-color: var(--blue); }
@@ -44,27 +31,21 @@
   .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
   .kpi-label { font-size: 12px; color: var(--muted); }
   .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
-  .up { color: var(--green); }
-  .down { color: var(--red); }
-  .warn { color: var(--gold); }
+  .up { color: var(--green); } .down { color: var(--red); } .warn { color: var(--gold); }
   .alert-box { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; border: 1px solid; }
   .alert-red { background: rgba(246,70,93,0.1); border-color: var(--red); color: #FF8A9B; }
   .alert-gold { background: rgba(240,185,11,0.1); border-color: var(--gold); color: var(--gold); }
   .alert-green { background: rgba(14,203,129,0.1); border-color: var(--green); color: var(--green); }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; background: var(--card2); padding: 10px; border-radius: 8px; }
   .filters label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
-  input, select, textarea {
-    background: var(--bg); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 10px; border-radius: 6px; font-size: 13px;
-  }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; font-size: 13px; }
   input[type="number"] { width: 75px; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
-  th, td { padding: 10px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); }
   th { background: var(--card2); color: var(--muted); font-weight: 700; position: sticky; top: 0; }
   td.sticky-col, th.sticky-col { position: sticky; right: 0; background: var(--card); z-index: 2; border-left: 1px solid var(--border); font-weight: 800; }
   th.sticky-col { background: var(--card2); z-index: 3; }
-  tr:hover td { background: rgba(255,255,255,0.03); }
   .pill { padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
   .pill-green { background: rgba(14,203,129,0.18); color: var(--green); }
   .pill-red { background: rgba(246,70,93,0.18); color: var(--red); }
@@ -81,33 +62,27 @@
 </style>
 </head>
 <body>
-
 <header>
   <div class="top-row">
-    <div class="brand">🧭 بوصلة EGX <span class="badge" id="versionTag">إصدار 4 · جافاسكربت صافي</span></div>
+    <div class="brand">🧭 بوصلة EGX <span class="badge" id="versionTag">إصدار 5 · المدمج الذكي</span></div>
     <div class="badge" id="lastDateBadge">آخر جلسة: —</div>
   </div>
   <div class="actions">
     <button class="btn-green" onclick="syncFromEGX0()">🔄 تحديث الجلسة (EGX0)</button>
-    <label class="file-btn btn-primary">
-      📂 رفع ملفات CSV
-      <input type="file" id="csvFileInput" multiple accept="*/*" style="display:none" onchange="handleFiles(this.files)">
-    </label>
+    <label class="file-btn btn-primary">📂 رفع ملفات CSV<input type="file" id="csvFileInput" multiple accept="*/*" style="display:none" onchange="handleFiles(this.files)"></label>
     <button onclick="openPasteModal()">📋 لصق CSV</button>
     <button class="btn-blue" onclick="openSettingsModal()">🔑 مفتاح Gemini</button>
   </div>
 </header>
-
 <div class="tabs">
   <div class="tab active" onclick="switchTab('pulse', this)">📊 نبض السوق</div>
   <div class="tab" onclick="switchTab('radar', this)">🎯 الرادار</div>
   <div class="tab" onclick="switchTab('news', this)">🧠 الأخبار والربط</div>
   <div class="tab" onclick="switchTab('risk', this)">🛡️ المخاطر والمحفظة</div>
 </div>
-
 <div class="container">
   <div id="statusBanner" class="alert-box alert-gold">
-    جارٍ تهيئة قاعدة البيانات المحلية (IndexedDB)... ارفع ملفات الأسهم من مجلد «أسعار» لمرة واحدة.
+    جارٍ تهيئة قاعدة البيانات المحلية (IndexedDB)... ارفع ملفات الأسهم لمرة واحدة.
   </div>
 
   <!-- TAB 1: MARKET PULSE -->
@@ -126,7 +101,9 @@
 
     <div class="card">
       <div class="card-title">📌 ملخص تحديث الجلسة وسلامة البيانات</div>
-      <div id="syncReport" style="font-size:13px; color:var(--muted);">لم يتم تشغيل تحديث من الإنترنت بعد. يمكنك رفع ملفات الـ 10 سنوات أو الضغط على زر «تحديث الجلسة (EGX0)».</div>
+      <div id="syncReport" style="font-size:13px; color:var(--muted);">
+        لم يتم تشغيل تحديث من الإنترنت بعد. يمكنك رفع ملفات الـ 10 سنوات أو ملف الجلسة اليومية.
+      </div>
     </div>
   </div>
 
@@ -137,7 +114,7 @@
       <label>تضخم الحجم ≥ (%): <input type="number" id="fVol" value="150" step="10" onchange="renderRadar()"></label>
       <label>RSI من: <input type="number" id="fRsiMin" value="45" onchange="renderRadar()"></label>
       <label>إلى: <input type="number" id="fRsiMax" value="65" onchange="renderRadar()"></label>
-      <label><input type="checkbox" id="fOnlyQualified" onchange="renderRadar()"> المستوفية فقط</label>
+      <label><input type="checkbox" id="fOnlyPass" checked onchange="renderRadar()"> المستوفية فقط</label>
       <label><input type="checkbox" id="fAboveSma50" checked onchange="renderRadar()"> فوق SMA 50</label>
     </div>
 
@@ -161,12 +138,14 @@
       </table>
     </div>
 
-    <div class="card" style="margin-top:14px;">
-      <div class="card-title" style="cursor:pointer;" onclick="document.getElementById('staleList').classList.toggle('hidden')">
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title" style="cursor:pointer;" onclick="document.getElementById('staleWrap').classList.toggle('hidden')">
         <span>⏳ أسهم لم تتداول في آخر جلسة / بيانات قديمة (<span id="staleCount">0</span>)</span>
         <span>▼</span>
       </div>
-      <div id="staleList" class="hidden" style="font-size:12px; color:var(--muted);"></div>
+      <div id="staleWrap" class="hidden">
+        <div id="staleList" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+      </div>
     </div>
   </div>
 
@@ -174,13 +153,16 @@
   <div id="tab-news" class="hidden">
     <div class="card">
       <div class="card-title">🧠 عقل ربط الأخبار والإفصاحات بالتحليل الفني والمالي</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <select id="newsSymbol" style="flex:1; min-width:140px;"></select>
-        <button class="btn-primary" onclick="analyzeWithGemini()">✨ تحليل استخباراتي (Gemini)</button>
-        <button onclick="copyPromptForAI()">📋 نسخ الطلب للتحليل الخارجي</button>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <select id="aiStockSelect"><option value="">-- اختر السهم من قاعدة البيانات --</option></select>
+        <textarea id="newsInput" rows="4" placeholder="الصق هنا نص خبر أو إفصاح رسمي من البورصة المصرية لربطه بالسيولة وسلوك السهم التاريخي..."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="runGeminiAnalysis()">✨ تحليل استخباراتي (Gemini)</button>
+          <button onclick="copyPromptForExternalAI()">📋 نسخ الطلب للتحليل الخارجي</button>
+        </div>
       </div>
-      <textarea id="newsText" rows="4" style="width:100%;" placeholder="الصق هنا نص الخبر أو الإفصاح من شاشة البورصة (أو اتركه فارغاً ليقوم Gemini بتقييم السهم فنياً ومالياً والبحث عن أحدث أخباره)..."></textarea>
-      <div id="aiResultArea"></div>
+      <div id="aiLoading" class="hidden" style="margin-top:10px; color:var(--gold); font-size:13px;">⏳ جارٍ التحليل والربط مع قاعدة بيانات الـ 10 سنوات...</div>
+      <pre id="aiOutput" class="ai-out hidden"></pre>
     </div>
   </div>
 
@@ -189,560 +171,296 @@
     <div class="card">
       <div class="card-title">⚖️ حاسبة إدارة المخاطر وحجم الصفقة (قاعدة 1.5%)</div>
       <div class="grid-2">
-        <div><label style="font-size:12px;color:var(--muted)">إجمالي المحفظة (جنيه)</label><input type="number" id="rCap" value="100000" style="width:100%" oninput="calcRisk()"></div>
-        <div><label style="font-size:12px;color:var(--muted)">نسبة المخاطرة (%)</label><input type="number" id="rPct" value="1.5" step="0.5" style="width:100%" oninput="calcRisk()"></div>
-        <div><label style="font-size:12px;color:var(--muted)">سعر الدخول</label><input type="number" id="rEntry" value="50" step="0.1" style="width:100%" oninput="calcRisk()"></div>
-        <div><label style="font-size:12px;color:var(--muted)">سعر وقف الخسارة</label><input type="number" id="rStop" value="47" step="0.1" style="width:100%" oninput="calcRisk()"></div>
+        <div><label style="font-size:12px; color:var(--muted);">إجمالي المحفظة (جنيه)</label><input type="number" id="portCap" value="50000" style="width:100%;" oninput="calcRisk()"></div>
+        <div><label style="font-size:12px; color:var(--muted);">نسبة المخاطرة (%)</label><input type="number" id="riskPct" value="1.5" step="0.1" style="width:100%;" oninput="calcRisk()"></div>
+        <div><label style="font-size:12px; color:var(--muted);">سعر الدخول</label><input type="number" id="entryPx" value="50" step="0.01" style="width:100%;" oninput="calcRisk()"></div>
+        <div><label style="font-size:12px; color:var(--muted);">سعر وقف الخسارة</label><input type="number" id="stopPx" value="47" step="0.01" style="width:100%;" oninput="calcRisk()"></div>
       </div>
-      <div id="riskOutput" class="alert-box alert-green" style="margin-top:8px;"></div>
+      <div id="riskResult" class="alert-box alert-green" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">💼 إدارة الصفقات المفتوحة وقواعد الخروج</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-        <input type="text" id="pSym" placeholder="رمز السهم (COMI)" style="width:110px; text-transform:uppercase;">
-        <input type="number" id="pPrice" placeholder="سعر الشراء" step="0.01" style="width:100px;">
-        <input type="number" id="pQty" placeholder="الكمية" style="width:90px;">
-        <input type="number" id="pDays" placeholder="جلسات الاحتفاظ" value="1" style="width:100px;">
-        <button class="btn-green" onclick="addPosition()">+ إضافة صفقة</button>
+      <div class="card-title">
+        <span>💼 إدارة الصفقات المفتوحة وقواعد الخروج</span>
+        <button class="btn-primary" onclick="addTradePrompt()">+ إضافة صفقة</button>
       </div>
-      <div id="positionsList"></div>
+      <div id="tradesList" style="font-size:13px; color:var(--muted);">لا توجد صفقات مفتوحة حالياً.</div>
     </div>
   </div>
 </div>
 
-<!-- STOCK DETAIL MODAL -->
-<div id="stockModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+<!-- MODALS -->
+<div id="detailModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal">
-    <div class="card-title">
-      <span id="mTitle">تحليل السهم</span>
-      <button onclick="document.getElementById('stockModal').classList.add('hidden')">✕</button>
-    </div>
+    <div class="card-title"><span id="mTitle">تحليل السهم</span><button onclick="document.getElementById('detailModal').classList.add('hidden')">✕</button></div>
     <div id="mBody"></div>
   </div>
 </div>
 
-<!-- PASTE CSV MODAL -->
 <div id="pasteModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal">
-    <div class="card-title">
-      <span>📋 لصق بيانات CSV (ملف سهم أو جدول مجمع)</span>
-      <button onclick="document.getElementById('pasteModal').classList.add('hidden')">✕</button>
-    </div>
-    <input type="text" id="pasteSymInput" placeholder="رمز السهم (اتركه فارغاً إذا كان الجدول يحتوي على عمود symbol)" style="width:100%; margin-bottom:8px;">
-    <textarea id="pasteCsvArea" rows="6" style="width:100%;" placeholder="الصق بيانات CSV هنا..."></textarea>
-    <button class="btn-primary" style="margin-top:8px; width:100%; justify-content:center;" onclick="processPastedCSV()">دمج وحفظ البيانات</button>
+    <div class="card-title"><span>📋 لصق بيانات CSV (ملف سهم أو جدول مجمع)</span><button onclick="document.getElementById('pasteModal').classList.add('hidden')">✕</button></div>
+    <textarea id="pasteArea" rows="8" style="width:100%;" placeholder="الصق محتوى ملف CSV هنا..."></textarea>
+    <button class="btn-primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="handlePaste()">دمج وحفظ البيانات</button>
   </div>
 </div>
 
-<!-- SETTINGS MODAL -->
 <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal">
-    <div class="card-title">
-      <span>🔑 إعدادات مفتاح Gemini API</span>
-      <button onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button>
-    </div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">يُحفظ المفتاح محلياً في متصفح هاتفك فقط لتشغيل تحليل الأخبار والربط الذكي.</p>
-    <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." style="width:100%; margin-bottom:8px;">
-    <input type="text" id="geminiModelInput" value="gemini-2.5-flash" style="width:100%; margin-bottom:10px;">
+    <div class="card-title"><span>🔑 إعدادات مفتاح Gemini API</span><button onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button></div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">يُحفظ المفتاح محلياً في متصفح هاتفك فقط لتشغيل تحليل الأخبار والربط الذكي.</p>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="width:100%; margin-bottom:8px;">
+    <input type="text" id="modelInput" value="gemini-3.5-flash-lite" style="width:100%; margin-bottom:10px;">
     <button class="btn-primary" style="width:100%; justify-content:center;" onclick="saveSettings()">حفظ الإعدادات</button>
   </div>
 </div>
-
 <script>
-const DELISTING_RISK = new Set(['DGTZ', 'ELNA']);
-const ISOLATED_WARN = new Set(['ADRI', 'CCAP', 'GTWL']);
-let db = null;
-let stocksCache = {};
+const DB_NAME = 'EGXCompassDB_v5';
+const STORE_NAME = 'stocks';
+const DELISTED_STOCKS = ['DGTZ', 'ELNA'];
+const SPLIT_CONFLICT_STOCKS = ['ADRI', 'CCAP', 'GTWL'];
+let db, stocksCache = {}, globalLastDate = '';
 
-// IndexedDB Setup
 function initDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open('BawsalaEGX_DB', 1);
+    const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = e => {
       const d = e.target.result;
-      if (!d.objectStoreNames.contains('stocks')) d.createObjectStore('stocks', { keyPath: 'symbol' });
+      if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'symbol' });
     };
     req.onsuccess = e => { db = e.target.result; resolve(db); };
     req.onerror = e => reject(e);
   });
 }
 
-async function loadAllStocks() {
-  return new Promise(resolve => {
-    const tx = db.transaction('stocks', 'readonly');
-    const store = tx.objectStore('stocks');
-    const req = store.getAll();
+function saveStock(obj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(obj);
+    tx.oncomplete = () => { stocksCache[obj.symbol] = obj; resolve(); };
+    tx.onerror = e => reject(e);
+  });
+}
+
+function loadAllStocks() {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
     req.onsuccess = () => {
       stocksCache = {};
-      req.result.forEach(item => { stocksCache[item.symbol] = item; });
+      (req.result || []).forEach(s => { stocksCache[s.symbol] = s; });
       resolve(stocksCache);
     };
   });
 }
 
-async function saveStock(stockObj) {
-  return new Promise(resolve => {
-    const tx = db.transaction('stocks', 'readwrite');
-    tx.objectStore('stocks').put(stockObj);
-    tx.oncomplete = () => { stocksCache[stockObj.symbol] = stockObj; resolve(); };
-  });
+function cleanSym(raw) {
+  return String(raw || '').trim().toUpperCase().replace(/\.EGX$/i, '').replace(/[^A-Z0-9]/g, '');
 }
 
-// Technical Indicators Calculation
+function normalizeDate(d) {
+  let s = String(d || '').trim().split('T')[0];
+  let p = s.split(/[-/]/);
+  if (p.length === 3 && p[2].length === 4) {
+    return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+  }
+  return s;
+}
+
+function checkInternalGaps(candles) {
+  let gaps = [];
+  for (let i = 1; i < candles.length; i++) {
+    const diffDays = (new Date(candles[i].d) - new Date(candles[i - 1].d)) / (1000 * 60 * 60 * 24);
+    if (diffDays > 12) gaps.push(`${candles[i - 1].d} ← ${candles[i].d}`);
+  }
+  return gaps;
+}
+
 function computeMetrics(symbol, candles) {
-  candles.sort((a, b) => a.d.localeCompare(b.d));
-  const n = candles.length;
-  const last = candles[n - 1];
-  const prev = n > 1 ? candles[n - 2] : last;
-  const chg = prev.c ? ((last.c - prev.c) / prev.c) * 100 : 0;
-  const turnoverM = (last.c * last.v) / 1e6;
+  const map = new Map();
+  candles.forEach(c => {
+    const nd = normalizeDate(c.d);
+    if (nd && !isNaN(c.c) && c.v > 0) map.set(nd, { ...c, d: nd });
+  });
+  const sorted = Array.from(map.values()).sort((a, b) => a.d.localeCompare(b.d));
+  const n = sorted.length;
+  const last = sorted[n - 1];
+  const prev = n > 1 ? sorted[n - 2] : last;
+  const chgPct = prev.c ? ((last.c - prev.c) / prev.c) * 100 : 0;
+  const liqM = (last.c * last.v) / 1e6;
 
-  // 10-Year High/Low
-  let min10 = Infinity, max10 = -Infinity;
-  candles.forEach(x => { if (x.l < min10) min10 = x.l; if (x.h > max10) max10 = x.h; });
-  const pos10Y = max10 > min10 ? Math.round(((last.c - min10) / (max10 - min10)) * 100) : 50;
+  const volSlice = sorted.slice(Math.max(0, n - 16), n - 1);
+  const avgVol15 = volSlice.length ? volSlice.reduce((s, x) => s + x.v, 0) / volSlice.length : last.v;
+  const volRatio = avgVol15 ? (last.v / avgVol15) * 100 : 100;
 
-  // SMAs
-  const sma = period => n >= period ? candles.slice(-period).reduce((s, x) => s + x.c, 0) / period : null;
+  const sma = (len) => n >= len ? sorted.slice(n - len).reduce((s, x) => s + x.c, 0) / len : null;
   const sma20 = sma(20), sma50 = sma(50), sma200 = sma(200);
 
-  // Volume Ratio vs 15d
-  const volSlice = candles.slice(-16, -1);
-  const avgVol15 = volSlice.length ? volSlice.reduce((s, x) => s + x.v, 0) / volSlice.length : last.v;
-  const volPct = avgVol15 > 0 ? Math.round((last.v / avgVol15) * 100) : 100;
-
-  // RSI 14
-  let rsi = 50;
-  if (n > 14) {
+  let rsi = null;
+  if (n >= 15) {
     let gains = 0, losses = 0;
     for (let i = n - 14; i < n; i++) {
-      const diff = candles[i].c - candles[i - 1].c;
+      const diff = sorted[i].c - sorted[i - 1].c;
       if (diff >= 0) gains += diff; else losses -= diff;
     }
     const rs = losses === 0 ? 100 : (gains / 14) / (losses / 14);
-    rsi = Math.round(100 - (100 / (1 + rs)));
+    rsi = 100 - (100 / (1 + rs));
   }
 
-  // Support / Resistance (20d)
-  const recent20 = candles.slice(-20);
-  const sup20 = Math.min(...recent20.map(x => x.l));
-  const res20 = Math.max(...recent20.map(x => x.h));
+  let min10 = Infinity, max10 = -Infinity;
+  sorted.forEach(x => { if (x.l < min10) min10 = x.l; if (x.h > max10) max10 = x.h; });
+  const pos10y = (max10 > min10) ? ((last.c - min10) / (max10 - min10)) * 100 : 50;
 
   return {
-    symbol, candles, lastDate: last.d, close: last.c, chg, turnoverM,
-    volPct, rsi, sma20, sma50, sma200, min10, max10, pos10Y, sup20, res20
+    symbol, candles: sorted, lastDate: last.d, close: last.c, open: last.o, high: last.h, low: last.l,
+    volume: last.v, chgPct, liqM, volRatio, sma20, sma50, sma200, rsi, min10, max10, pos10y,
+    count: n, internalGaps: checkInternalGaps(sorted)
   };
 }
 
-// Parse CSV string
 function parseCSVRows(text) {
-  const lines = text.trim().split(/\r?\n/);
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
   if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    const vals = lines[i].split(',');
+  const splitLine = (line) => {
+    const res = []; let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    res.push(cur);
+    return res;
+  };
+  const headers = splitLine(lines[0]).map(h => h.trim().replace(/^"|"$/g, ''));
+  return lines.slice(1).map(line => {
+    const vals = splitLine(line);
     const obj = {};
     headers.forEach((h, idx) => { obj[h] = (vals[idx] || '').trim().replace(/^"|"$/g, ''); });
-    rows.push(obj);
-  }
-  return rows;
+    return obj;
+  });
 }
 
-// Handle Multi-file Upload
 async function handleFiles(fileList) {
   const banner = document.getElementById('statusBanner');
   banner.className = 'alert-box alert-gold';
-  banner.textContent = '⏳ جارٍ قراءة ودمج ملفات الأسهم في ذاكرة الهاتف (IndexedDB)...';
-  let loaded = 0, skippedBak = 0;
+  banner.textContent = '⏳ جارٍ قراءة ودمج ملفات الأسهم وترتيب الشموع في قاعدة البيانات...';
+  let loaded = 0, snapRep = null;
 
   for (const file of fileList) {
-    if (file.name.endsWith('.bak')) { skippedBak++; continue; }
-    if (!file.name.toLowerCase().endsWith('.csv')) continue;
+    if (file.name.endsWith('.bak') || !file.name.toLowerCase().endsWith('.csv')) continue;
     const text = await file.text();
     const rows = parseCSVRows(text);
     if (!rows.length) continue;
 
-    // Check if aggregated snapshot or single stock file
-    if ('symbol' in rows[0] && 'currency' in rows[0]) {
-      await mergeAggregatedSnapshot(rows);
+    if ('symbol' in rows[0] && ('currency' in rows[0] || 'code' in rows[0])) {
+      snapRep = await mergeAggregatedSnapshot(rows);
       loaded++;
     } else {
-      const sym = file.name.split('.')[0].toUpperCase();
-      await mergeSingleStockRows(sym, rows);
-      loaded++;
+      const sym = cleanSym(file.name.split('.')[0]);
+      if (sym) { await mergeSingleStockRows(sym, rows); loaded++; }
     }
   }
   banner.className = 'alert-box alert-green';
-  banner.textContent = `✅ تم بنجاح: معالجة ${loaded} ملف (تجاهل ${skippedBak} ملف .bak) وحفظ التاريخ الكامل بدون تكرار.`;
+  banner.textContent = `✅ تم بنجاح: معالجة ${loaded} ملف وحفظها مرتبة زمنياً في ذاكرة الهاتف.`;
+  if (snapRep) showSyncReport(snapRep);
   refreshUI();
 }
 
 async function mergeSingleStockRows(symbol, rows) {
   const existing = stocksCache[symbol] ? stocksCache[symbol].candles : [];
-  const map = new Map(existing.map(c => [c.d, c]));
+  const map = new Map(existing.map(c => [normalizeDate(c.d), { ...c, d: normalizeDate(c.d) }]));
   rows.forEach(r => {
-    const d = r.date || r.Date;
+    const d = normalizeDate(r.date || r.Date);
     const c = parseFloat(r.close_traded || r.close || r.Close);
     const o = parseFloat(r.open_traded || r.open || r.Open) || c;
     const h = parseFloat(r.high_traded || r.high || r.High) || c;
     const l = parseFloat(r.low_traded || r.low || r.Low) || c;
     const v = parseFloat(r.volume || r.Volume) || 0;
-    if (d && !isNaN(c) && v > 0) {
-      map.set(d, { d, o, h, l, c, v });
-    }
+    if (d && !isNaN(c) && v > 0) map.set(d, { d, o, h, l, c, v });
   });
-  const merged = Array.from(map.values());
-  if (merged.length) {
-    const computed = computeMetrics(symbol, merged);
-    await saveStock(computed);
-  }
+  const merged = Array.from(map.values()).sort((a, b) => a.d.localeCompare(b.d));
+  if (merged.length) await saveStock(computeMetrics(symbol, merged));
 }
 
 async function mergeAggregatedSnapshot(rows) {
-  const egp = rows.filter(r => r.currency === 'EGP' && r.type === 'Common Stock');
+  const egp = rows.filter(r => (!r.currency || r.currency === 'EGP') && (!r.type || r.type.trim() !== 'Fund'));
   const traded = egp.filter(r => parseFloat(r.volume) > 0);
-  if (!traded.length) return { updated: 0, noTrade: 0, gaps: 0 };
-  const sessionDate = traded.map(r => r.date).sort().pop();
-  let updated = 0, noTrade = 0, gaps = 0;
+  if (!traded.length) return { sessionDate: '—', updated: 0, noTrade: 0, gaps: 0, gapList: [] };
+  const sessionDate = normalizeDate(traded.map(r => normalizeDate(r.date)).sort().pop());
+  let updated = 0, noTrade = 0, gaps = 0, gapList = [];
 
   for (const r of egp) {
-    const sym = (r.symbol || '').toUpperCase();
+    const sym = cleanSym(r.code || r.symbol);
     if (!sym) continue;
+    const rowDate = normalizeDate(r.date);
     const vol = parseFloat(r.volume) || 0;
     const close = parseFloat(r.close);
     const prevClose = parseFloat(r.previousClose);
-    if (r.date !== sessionDate || vol <= 0 || isNaN(close)) { noTrade++; continue; }
+    if (rowDate !== sessionDate || vol <= 0 || isNaN(close)) { noTrade++; continue; }
 
     const existing = stocksCache[sym] ? stocksCache[sym].candles : [];
-    if (existing.some(x => x.d === sessionDate)) continue;
-
     if (existing.length > 0) {
       const last = existing[existing.length - 1];
-      if (!isNaN(prevClose) && Math.abs(last.c - prevClose) > 0.02) {
-        gaps++;
+      if (last.d !== sessionDate && !isNaN(prevClose) && Math.abs(last.c - prevClose) > 0.02) {
+        gaps++; gapList.push(sym);
       }
     }
     const o = parseFloat(r.open) || close;
     const h = parseFloat(r.high) || close;
     const l = parseFloat(r.low) || close;
-    const updatedCandles = [...existing, { d: sessionDate, o, h, l, c: close, v: vol }];
+    const updatedCandles = [...existing.filter(x => x.d !== sessionDate), { d: sessionDate, o, h, l, c: close, v: vol }]
+      .sort((a, b) => a.d.localeCompare(b.d));
     await saveStock(computeMetrics(sym, updatedCandles));
     updated++;
   }
-  return { sessionDate, updated, noTrade, gaps };
+  return { sessionDate, updated, noTrade, gaps, gapList };
 }
 
-// Direct Fetch from EGX0 via CORS Proxies
+function showSyncReport(rep) {
+  const gapNames = rep.gapList && rep.gapList.length ? ` (${rep.gapList.slice(0, 15).join(', ')})` : '';
+  document.getElementById('syncReport').innerHTML = `
+    <div style="color:var(--green); font-weight:700; margin-bottom:6px;">✅ اكتمل دمج وتوحيد رموز جلسة ${rep.sessionDate} بنجاح</div>
+    <div>• الأسهم المحدثة والمدمجة: <strong>${rep.updated}</strong> سهماً (تم حذف .EGX واستبعاد الصناديق)</div>
+    <div>• أسهم مستبعدة لعدم التداول (حجم 0): <strong>${rep.noTrade}</strong></div>
+    <div>• تنبيه فجوة سعرية/زمنية: <strong class="${rep.gaps > 0 ? 'warn' : 'up'}">${rep.gaps}</strong>${gapNames}</div>`;
+}
+
 async function syncFromEGX0() {
   const banner = document.getElementById('statusBanner');
   banner.className = 'alert-box alert-gold';
-  banner.textContent = '⏳ جارٍ الاتصال بمصدر البورصة (EGX0) لجلب أحدث إغلاق...';
-  const target = encodeURIComponent('https://egx0.com/api/data/csv?action=dataset&target=EGX');
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${target}`,
-    `https://corsproxy.io/?${target}`
-  ];
+  banner.textContent = '⏳ جارٍ الاتصال بمصدر البورصة (egx0.com/data)...';
+  const target = encodeURIComponent('https://egx0.com');
+  const proxies = [`https://allorigins.win{target}`, `https://corsproxy.io{target}`];
   for (const url of proxies) {
     try {
       const res = await fetch(url);
       if (!res.ok) continue;
       const text = await res.text();
-      const rows = parseCSVRows(text);
-      if (rows.length > 50 && 'symbol' in rows[0]) {
+      if (text.includes('symbol') && text.includes('close')) {
+        const rows = parseCSVRows(text);
         const rep = await mergeAggregatedSnapshot(rows);
         banner.className = 'alert-box alert-green';
-        banner.textContent = `✅ تم تحديث جلسة ${rep.sessionDate}: أُضيف ${rep.updated} سهم، ${rep.noTrade} بدون تداول، ${rep.gaps} تنبيه فجوة.`;
-        document.getElementById('syncReport').textContent = banner.textContent;
-        refreshUI();
-        return;
+        banner.textContent = `✅ تم تحديث جلسة ${rep.sessionDate} بنجاح (${rep.updated} سهماً).`;
+        showSyncReport(rep); refreshUI(); return;
       }
     } catch (e) {}
   }
   banner.className = 'alert-box alert-red';
-  banner.textContent = '⚠️ تعذر الاتصال المباشر بسبب قيود الشبكة. يمكنك تحميل ملف All EGX stocks من egx0.com/data ورفعه من زر «رفع ملفات CSV».';
+  banner.textContent = '⚠️ تعذر السحب التلقائي بسبب قيود المتصفح (CORS). استخدم زر «رفع ملفات CSV» أو «لصق CSV» لتحديث الجلسة فوراً.';
 }
 
-// UI Rendering
 function refreshUI() {
   const all = Object.values(stocksCache);
   document.getElementById('kpiTotal').textContent = all.length;
   if (!all.length) return;
 
-  const latestDate = all.map(s => s.lastDate).sort().pop();
-  document.getElementById('lastDateBadge').textContent = `آخر جلسة: ${latestDate}`;
-
-  const active = all.filter(s => s.lastDate === latestDate);
-  const totalLiq = active.reduce((sum, s) => sum + s.turnoverM, 0);
-  const upCount = active.filter(s => s.chg > 0).length;
-  const downCount = active.filter(s => s.chg < 0).length;
-
-  document.getElementById('kpiLiq').textContent = totalLiq.toFixed(1);
-  document.getElementById('kpiUp').textContent = upCount;
-  document.getElementById('kpiDown').textContent = downCount;
-  document.getElementById('kpiRegime').textContent = upCount > downCount * 1.3 ? 'تجميع وصعود 🟢' : (downCount > upCount ? 'ضغط بيعي 🔴' : 'تذبذب عرضي 🟡');
-
-  // Populate News Symbol Selector
-  const sel = document.getElementById('newsSymbol');
-  sel.innerHTML = all.sort((a,b) => a.symbol.localeCompare(b.symbol)).map(s => `<option value="${s.symbol}">${s.symbol} (${s.close})</option>`).join('');
-
-  renderRadar();
-  renderPositions();
-}
-
-function renderRadar() {
-  const all = Object.values(stocksCache);
-  if (!all.length) return;
-  const latestDate = all.map(s => s.lastDate).sort().pop();
-  const minLiq = parseFloat(document.getElementById('fLiq').value) || 0;
-  const minVol = parseFloat(document.getElementById('fVol').value) || 0;
-  const rsiMin = parseFloat(document.getElementById('fRsiMin').value) || 0;
-  const rsiMax = parseFloat(document.getElementById('fRsiMax').value) || 100;
-  const onlyQual = document.getElementById('fOnlyQualified').checked;
-  const reqSma50 = document.getElementById('fAboveSma50').checked;
-
-  const active = all.filter(s => s.lastDate === latestDate);
-  const stale = all.filter(s => s.lastDate !== latestDate);
-
-  document.getElementById('staleCount').textContent = stale.length;
-  document.getElementById('staleList').innerHTML = stale.map(s => `${s.symbol} (${s.lastDate})`).join(' · ') || 'لا يوجد';
-
-  const evaluated = active.map(s => {
-    const missing = [];
-    if (DELISTING_RISK.has(s.symbol)) missing.push('خطر شطب إجباري');
-    if (s.turnoverM < minLiq) missing.push('السيولة');
-    if (s.volPct < minVol) missing.push('الحجم');
-    if (s.chg < -1 || s.chg > 4.5) missing.push('السعر');
-    if (s.rsi < rsiMin || s.rsi > rsiMax) missing.push('RSI');
-    if (reqSma50 && s.sma50 && s.close < s.sma50) missing.push('SMA50');
-
-    const qualified = missing.length === 0;
-    let score = 0;
-    if (qualified) {
-      score = Math.min(98, 60 + Math.round((s.volPct - minVol) / 15) + (s.pos10Y < 45 ? 10 : 0));
-    }
-    return { ...s, missing, qualified, score };
-  });
-
-  evaluated.sort((a, b) => (b.qualified - a.qualified) || (b.score - a.score) || (b.volPct - a.volPct));
-  const filtered = onlyQual ? evaluated.filter(x => x.qualified) : evaluated;
-
-  const tbody = document.getElementById('radarBody');
-  tbody.innerHTML = filtered.map(s => {
-    const trend200 = s.sma200 ? (s.close >= s.sma200 ? '<span class="up">صاعد</span>' : '<span class="down">هابط</span>') : '—';
-    const statusHtml = s.qualified
-      ? '<span class="pill pill-green">مستوفي الشروط</span>'
-      : `<span class="pill pill-gray">ينقصه: ${s.missing.join('، ')}</span>`;
-    const warnBadge = DELISTING_RISK.has(s.symbol) ? ' ⛔' : (ISOLATED_WARN.has(s.symbol) ? ' ⚠️' : '');
-    return `<tr onclick="openStockDetail('${s.symbol}')" style="cursor:pointer">
-      <td class="sticky-col">${s.symbol}${warnBadge}</td>
-      <td>${s.close.toFixed(2)}</td>
-      <td class="${s.chg >= 0 ? 'up' : 'down'}">${s.chg >= 0 ? '+' : ''}${s.chg.toFixed(2)}%</td>
-      <td>${s.turnoverM.toFixed(1)}</td>
-      <td class="${s.volPct >= minVol ? 'warn' : ''}">${s.volPct}%</td>
-      <td>${s.rsi}</td>
-      <td>${trend200}</td>
-      <td>${s.pos10Y}%</td>
-      <td>${statusHtml}</td>
-      <td><strong>${s.qualified ? s.score + '/100' : '—'}</strong></td>
-    </tr>`;
-  }).join('');
-}
-
-function openStockDetail(symbol) {
-  const s = stocksCache[symbol];
-  if (!s) return;
-  const stopLoss = (s.sup20 * 0.985).toFixed(2);
-  const target1 = (s.close * 1.08).toFixed(2);
-  const target2 = (s.close * 1.15).toFixed(2);
-  document.getElementById('mTitle').textContent = `📊 بطاقة تحليل سهم ${s.symbol} (${s.lastDate})`;
-  document.getElementById('mBody').innerHTML = `
-    <div class="grid-2">
-      <div class="stat-box"><span>آخر إغلاق</span><strong class="${s.chg>=0?'up':'down'}">${s.close.toFixed(2)} (${s.chg.toFixed(2)}%)</strong></div>
-      <div class="stat-box"><span>موقع دورة 10 سنوات</span><strong>${s.pos10Y}% (قاع ${s.min10.toFixed(2)} / قمة ${s.max10.toFixed(2)})</strong></div>
-      <div class="stat-box"><span>وقف الخسارة الفني</span><strong class="down">${stopLoss}</strong></div>
-      <div class="stat-box"><span>الأهداف المقترحة</span><strong class="up">${target1} ثم ${target2}</strong></div>
-      <div class="stat-box"><span>المتوسطات المتحركة</span><strong>SMA20: ${s.sma20?s.sma20.toFixed(2):'—'} | SMA50: ${s.sma50?s.sma50.toFixed(2):'—'}</strong></div>
-      <div class="stat-box"><span>الاتجاه العام (SMA 200)</span><strong>${s.sma200?s.sma200.toFixed(2):'—'}</strong></div>
-    </div>
-    <button class="btn-primary" style="width:100%; justify-content:center; margin-top:8px;" onclick="sendToNewsTab('${s.symbol}')">🧠 تحليل أخبار وإفصاحات ${s.symbol} بالذكاء الاصطناعي</button>
-  `;
-  document.getElementById('stockModal').classList.remove('hidden');
-}
-
-function sendToNewsTab(sym) {
-  document.getElementById('stockModal').classList.add('hidden');
-  document.getElementById('newsSymbol').value = sym;
-  switchTab('news', document.querySelectorAll('.tab')[2]);
-}
-
-// Gemini AI Integration
-function buildAIPrompt(sym, news) {
-  const s = stocksCache[sym];
-  if (!s) return '';
-  return `أنت محلل مالي وفني خبير في البورصة المصرية (EGX). حلل سهم ${sym} بناءً على البيانات التالية:
-- آخر إغلاق (${s.lastDate}): ${s.close} جنيه (تغير ${s.chg.toFixed(2)}%)
-- السيولة اليومية: ${s.turnoverM.toFixed(2)} مليون جنيه، وتضخم الحجم مقارنة بـ 15 جلسة: ${s.volPct}%
-- مؤشر RSI 14: ${s.rsi}
-- المتوسطات: SMA20=${s.sma20?s.sma20.toFixed(2):'غير متاح'}, SMA50=${s.sma50?s.sma50.toFixed(2):'غير متاح'}, SMA200=${s.sma200?s.sma200.toFixed(2):'غير متاح'}
-- موقع السهم من نطاق 10 سنوات: ${s.pos10Y}% (أدنى سعر ${s.min10}، أعلى سعر ${s.max10})
-- الخبر أو الإفصاح المرفق: ${news || 'لا يوجد نص مرفق؛ ابحث في معلوماتك عن أحدث أخبار وإفصاحات وتوزيعات هذه الشركة في البورصة المصرية.'}
-
-المطلوب تقرير مختصر ومنظم بالعربية يشمل:
-1. قراءة سلوك السيولة (هل هو تجميع مؤسسي مبكر أم تصريف؟).
-2. ربط الخبر/الإفصاح بالموقع الفني للسهم.
-3. خطة تداول منضبطة (منطقة الدخول، وقف الخسارة، والهدف، وأهم المخاطر).`;
-}
-
-async function analyzeWithGemini() {
-  const key = localStorage.getItem('bawsala_gemini_key');
-  const model = localStorage.getItem('bawsala_gemini_model') || 'gemini-2.5-flash';
-  const sym = document.getElementById('newsSymbol').value;
-  const news = document.getElementById('newsText').value.trim();
-  const out = document.getElementById('aiResultArea');
-
-  if (!key) { openSettingsModal(); return; }
-  if (!sym) return;
-  out.innerHTML = '<div class="alert-box alert-gold" style="margin-top:10px;">⏳ جارٍ تحليل البيانات وربط الأخبار عبر Gemini...</div>';
-
-  try {
-    const prompt = buildAIPrompt(sym, news);
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'لم يتم استلام رد.';
-    out.innerHTML = `<pre class="ai-out">${reply}</pre>`;
-  } catch (err) {
-    out.innerHTML = `<div class="alert-box alert-red" style="margin-top:10px;">❌ خطأ من Gemini: ${err.message}</div>`;
-  }
-}
-
-function copyPromptForAI() {
-  const sym = document.getElementById('newsSymbol').value;
-  const news = document.getElementById('newsText').value.trim();
-  const text = buildAIPrompt(sym, news);
-  navigator.clipboard.writeText(text);
-  alert('✅ تم نسخ التقرير والطلب الكامل! يمكنك لصقه في أي محادثة ذكاء اصطناعي.');
-}
-
-// Risk & Portfolio
-function calcRisk() {
-  const cap = parseFloat(document.getElementById('rCap').value) || 0;
-  const pct = parseFloat(document.getElementById('rPct').value) || 0;
-  const entry = parseFloat(document.getElementById('rEntry').value) || 0;
-  const stop = parseFloat(document.getElementById('rStop').value) || 0;
-  const maxLoss = cap * (pct / 100);
-  const riskPerShare = entry - stop;
-  const out = document.getElementById('riskOutput');
-  if (riskPerShare <= 0) {
-    out.className = 'alert-box alert-red';
-    out.textContent = '⚠️ سعر وقف الخسارة يجب أن يكون أقل من سعر الدخول.';
-    return;
-  }
-  const shares = Math.floor(maxLoss / riskPerShare);
-  const totalCost = shares * entry;
-  out.className = 'alert-box alert-green';
-  out.innerHTML = `الكمية المثالية للشراء: <strong>${shares} سهم</strong> (بقيمة ${totalCost.toLocaleString()} جنيه) · أقصى خسارة مسموحة: <strong>${maxLoss.toFixed(0)} جنيه</strong>`;
-}
-
-function addPosition() {
-  const sym = document.getElementById('pSym').value.trim().toUpperCase();
-  const price = parseFloat(document.getElementById('pPrice').value);
-  const qty = parseInt(document.getElementById('pQty').value);
-  const days = parseInt(document.getElementById('pDays').value) || 1;
-  if (!sym || isNaN(price) || isNaN(qty)) return;
-  const list = JSON.parse(localStorage.getItem('bawsala_positions') || '[]');
-  list.push({ sym, price, qty, days });
-  localStorage.setItem('bawsala_positions', JSON.stringify(list));
-  renderPositions();
-}
-
-function removePosition(idx) {
-  const list = JSON.parse(localStorage.getItem('bawsala_positions') || '[]');
-  list.splice(idx, 1);
-  localStorage.setItem('bawsala_positions', JSON.stringify(list));
-  renderPositions();
-}
-
-function renderPositions() {
-  const list = JSON.parse(localStorage.getItem('bawsala_positions') || '[]');
-  const container = document.getElementById('positionsList');
-  if (!list.length) { container.innerHTML = '<div style="font-size:12px;color:var(--muted)">لا توجد صفقات مفتوحة مسجلة.</div>'; return; }
-  container.innerHTML = list.map((p, idx) => {
-    const cur = stocksCache[p.sym] ? stocksCache[p.sym].close : p.price;
-    const pnlPct = ((cur - p.price) / p.price) * 100;
-    const pnlVal = (cur - p.price) * p.qty;
-    let actionNote = 'متابعة طبيعية';
-    if (pnlPct >= 12) actionNote = '🎯 اجنِ 50% من الأرباح وارفع الوقف';
-    else if (pnlPct >= 7) actionNote = '🛡️ ارفع وقف الخسارة لسعر الدخول (تأمين)';
-    else if (p.days >= 8 && pnlPct < 2) actionNote = '⏳ تفعيل الوقف الزمني - حرر السيولة';
-
-    return `<div class="stat-box" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <strong>${p.sym}</strong> (${p.qty} سهم @ ${p.price}) · جلسات: ${p.days}
-        <div class="${pnlPct>=0?'up':'down'}" style="font-size:13px;">الحالي: ${cur} (${pnlPct>=0?'+':''}${pnlPct.toFixed(2)}% / ${pnlVal.toFixed(0)} ج)</div>
-        <div class="warn" style="font-size:12px;">${actionNote}</div>
-      </div>
-      <button onclick="removePosition(${idx})">حذف</button>
-    </div>`;
-  }).join('');
-}
-
-// Modals & Tabs
-function switchTab(id, el) {
-  ['pulse', 'radar', 'news', 'risk'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-  document.getElementById('tab-' + id).classList.remove('hidden');
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-}
-
-function openPasteModal() { document.getElementById('pasteModal').classList.remove('hidden'); }
-async function processPastedCSV() {
-  const sym = document.getElementById('pasteSymInput').value.trim().toUpperCase();
-  const text = document.getElementById('pasteCsvArea').value;
-  const rows = parseCSVRows(text);
-  if (rows.length) {
-    if ('symbol' in rows[0] && 'currency' in rows[0]) await mergeAggregatedSnapshot(rows);
-    else if (sym) await mergeSingleStockRows(sym, rows);
-    refreshUI();
-  }
-  document.getElementById('pasteModal').classList.add('hidden');
-}
-
-function openSettingsModal() {
-  document.getElementById('geminiKeyInput').value = localStorage.getItem('bawsala_gemini_key') || '';
-  document.getElementById('geminiModelInput').value = localStorage.getItem('bawsala_gemini_model') || 'gemini-3.5-flash-lite';
-  document.getElementById('settingsModal').classList.remove('hidden');
-}
-function saveSettings() {
-  localStorage.setItem('bawsala_gemini_key', document.getElementById('geminiKeyInput').value.trim());
-  localStorage.setItem('bawsala_gemini_model', document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite');
-  document.getElementById('settingsModal').classList.add('hidden');
-  alert('✅ تم حفظ مفتاح Gemini API في متصفحك بنجاح.');
-}
-
-// Boot
-window.addEventListener('DOMContentLoaded', async () => {
-  await initDB();
-  await loadAllStocks();
-  calcRisk();
-  refreshUI();
-  const count = Object.keys(stocksCache).length;
   const banner = document.getElementById('statusBanner');
-  if (count > 0) {
+  if (banner.textContent.includes('جارٍ تهيئة')) {
     banner.className = 'alert-box alert-green';
-    banner.textContent = `✅ قاعدة البيانات جاهزة: ${count} سهماً محفوظاً في ذاكرة الهاتف (IndexedDB).`;
-  } else {
-    banner.className = 'alert-box alert-gold';
-    banner.textContent = '📂 الذاكرة فارغة حالياً: اضغط «رفع ملفات CSV» واختر ملفات الأسهم من مجلد «أسعار» لمرة واحدة.';
+    banner.textContent = `✅ قاعدة البيانات جاهزة: ${all.length} سهماً محفوظاً ومرتباً في ذاكرة الهاتف (IndexedDB).`;
   }
-});
-</script>
-</body>
-</html>
+
+  const dates = all.map(s => s.lastDate).sort();
+  globalLastDate = dates[dates.length - 1];
+  
