@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "0 17 * * 0-4"
   workflow_dispatch:
+  push:
+    branches: [ main ]
 permissions:
   contents: write
 jobs:
@@ -21,4 +23,3 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/
           git diff --staged --quiet || (git commit -m "chore: update EGX data" && git push)
-          
