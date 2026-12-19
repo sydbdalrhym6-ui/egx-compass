@@ -1,8 +1,8 @@
 {
   "session_date": "2026-12-17",
-  "generated_at": "2026-12-19T00:00:00+02:00",
+  "generated_at": "2026-12-19T10:47:04.811519+00:00",
   "source_used": "EGX_latest_seed",
-  "symbols_count": 249,
+  "symbols_count": 264,
   "names": {
     "ABUK": "أبو قير للأسمدة والصناعات الكيماوية",
     "ACGC": "العربية لحليج الأقطان",
@@ -25,12 +25,6 @@
     "SWDY": "السويدي إليكتريك",
     "TMGH": "مجموعة طلعت مصطفى القابضة"
   },
-  "ready_after_18_cairo": true
+  "ready_after_18_cairo": true,
+  "datacedar_configured": true
 }
-```[span_6](start_span)[span_6](end_span)
-
-4. اضغط **Commit changes...** ثم أكد الحفظ.
-
-*التحقق:* سيظهر `meta.json` بجانب `corporate_actions.json` داخل `data/`[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span).
-
-بعدها قلّي «تمام» عشان نعمل الملف الثالث (`data/latest_egx.csv`) بنفس السهولة[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span).
