@@ -25,6 +25,28 @@ def fetch_extra_csv(url: str) -> list[dict]:
     return list(csv.DictReader(text.splitlines()))
 
 
+def load_meta_safe(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    raw = path.read_text(encoding="utf-8-sig").strip()
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except json.JSONDecodeError:
+        decoder = json.JSONDecoder()
+        try:
+            obj, _ = decoder.raw_decode(raw)
+            if isinstance(obj, dict):
+                print("Warning: meta.json had extra data; repaired to first valid JSON object.")
+                return obj
+        except json.JSONDecodeError:
+            pass
+        print("Warning: meta.json was invalid JSON; resetting to empty object.")
+        return {}
+
+
 def main() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     api_key = os.environ.get("DATACEDAR_API_KEY", "").strip()
@@ -43,9 +65,7 @@ def main() -> None:
                 writer.writeheader()
                 writer.writerows(rows)
 
-    meta = {}
-    if META_PATH.exists():
-        meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+    meta = load_meta_safe(META_PATH)
 
     meta["generated_at"] = datetime.now(timezone.utc).isoformat()
     meta["symbols_count"] = len(rows) if rows else meta.get("symbols_count", 0)
@@ -53,10 +73,12 @@ def main() -> None:
     meta["datacedar_configured"] = bool(api_key)
     meta["ready_after_18_cairo"] = True
 
-    META_PATH.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    META_PATH.write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(f"Updated meta.json | rows={len(rows)} | datacedar_configured={bool(api_key)}")
 
 
 if __name__ == "__main__":
     main()
-    
